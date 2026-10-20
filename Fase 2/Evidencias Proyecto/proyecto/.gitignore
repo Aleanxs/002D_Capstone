@@ -13,5 +13,5 @@ frontend/.env.local
 *.pem
 *.key
 *.log
-tools/
+/tools/
 .tools/

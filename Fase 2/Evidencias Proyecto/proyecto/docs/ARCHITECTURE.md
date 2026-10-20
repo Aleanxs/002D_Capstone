@@ -49,7 +49,7 @@ La edición de capacidad toma los bloqueos de perfil y vehículo en el mismo ord
 - Archivos documentales en la base de datos, descarga autenticada y `Cache-Control: no-store`. Archivos de hasta 5 MB, PDF/PNG/JPEG; fotografías y logos públicos separados en `MediaAsset`.
 - Cambiar identidad, vehículo, foto o documentos invalida la aprobación del perfil.
 - El colegio puede consultar transportistas asociados, sin acceder a contratos ni cotizaciones de las familias.
-- Los datos ficticios se cargan exclusivamente bajo el perfil test. La instalación local crea cuatro cuentas sin contratos ni documentos ficticios.
+- El perfil test carga fixtures aislados. El arranque local normal crea cuatro cuentas sin datos ficticios; la opción explícita `-Presentation` habilita `PresentationData` solo en el perfil local, con cuatro cuentas adicionales y un escenario preparado que conserva su avance.
 
 Pendientes para un despliegue público: verificación de correo, recuperación/cambio de contraseña, revocación/rotación de tokens, MFA administrativo, auditoría detallada, almacenamiento externo y análisis de archivos, paginación, observabilidad y HTTPS. El registro público y login tienen interfaz y API funcionales; existe un límite de intentos por proceso que debe reemplazarse por uno compartido al escalar.
 
@@ -67,6 +67,6 @@ Una misma pantalla institucional usa `--institution-primary`, `--institution-sec
 
 ## Persistencia y evolución
 
-PostgreSQL es la base objetivo. Flyway aplica las migraciones V1 y V2 (normalización y restricción de correo); Hibernate valida el esquema y no lo recrea. H2 en modo PostgreSQL permite una instalación local persistente sin Docker; no pretende sustituir las pruebas finales en PostgreSQL. Las cuentas iniciales se crean solo sobre una base vacía y no se reinician al arrancar. La base local de cuentas está separada de la antigua demo.
+PostgreSQL es la base objetivo. Flyway aplica las migraciones V1, V2 (normalización y restricción de correo) y V3 (índices de claves foráneas); Hibernate valida el esquema y no lo recrea. H2 en modo PostgreSQL permite una instalación local persistente sin Docker. El perfil `production` toma la conexión solo de variables de entorno y bloquea `flyway clean`. `cl.furgonapp.tools.H2ToPostgres` copia una base H2 a una PostgreSQL vacía. Detalle en [BASE_DE_DATOS.md](BASE_DE_DATOS.md). Las cuentas iniciales se crean solo sobre una base vacía y no se reinician al arrancar. La base local de cuentas está separada de la antigua demo.
 
 Las consultas agregadas actuales privilegian claridad y el tamaño pequeño de la demo. Para grandes volúmenes se requieren paginación, proyecciones SQL de búsqueda y agregaciones de contratos para evitar consultas por cada card.

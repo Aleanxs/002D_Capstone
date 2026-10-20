@@ -61,3 +61,21 @@ Prueba real posterior: respuestas HTTP 200 de Google AutocompletePlaces y GetPla
 ## Registro y cuentas persistentes — 28 de septiembre de 2026
 
 18 pruebas Java y 12 pruebas Playwright aprobadas. Cobertura nueva: registro de los tres roles públicos, login y logout, contraseñas BCrypt, duplicados de correo, restricciones de contraseña, rechazo de ADMIN público, eliminación del acceso demo, desactivación de cuentas y aislamiento por rol. Las pruebas de navegador usan el backend de pruebas en 8081 y no escriben en la base local. Se comprobó además el ingreso y workspace de las cuatro cuentas iniciales reales: exactamente cuatro usuarios, sin cotizaciones, contratos ni instituciones ficticias. Capturas de login y registro revisadas visualmente. La persistencia local usa H2; PostgreSQL/Docker no se ejecutaron en este equipo.
+
+## PostgreSQL — 20 de octubre de 2026
+
+Validado en Linux con PostgreSQL 16.15 y Java 21 (fuera de la máquina de desarrollo, que no tiene PostgreSQL ni Docker).
+
+| Verificación | Resultado |
+|---|---|
+| Migraciones V1, V2 y V3 en PostgreSQL vacío | Correctas; Hibernate valida el esquema |
+| Pruebas JUnit contra PostgreSQL (19) | 19 aprobadas, 0 fallos |
+| Concurrencia: dos aceptaciones por el último cupo | Un 200 y un 409, sin sobreventa |
+| `mvn verify` con H2 tras agregar V3 | 19 aprobadas, 0 fallos |
+| `migrar-h2-a-postgres.ps1` (PowerShell 7) | 12 tablas copiadas, conteos iguales; un segundo intento se rechaza sin cambios |
+| Inicio de sesión y flujo cotización → oferta → contrato sobre los datos copiados | Correcto |
+| `respaldo-postgres.ps1` | Respaldo `.dump` generado con datos de las 12 tablas |
+| Perfil `production` con variables de entorno | Arranca; sin `DATABASE_URL` se detiene |
+
+Nota: las pruebas de `WorkflowIntegrationTest` se ejecutaron en dos grupos con base nueva cada vez. La prueba de concurrencia confirma sus cambios (no son revertibles) y en H2 en memoria la base se borra al reiniciar el contexto, pero en PostgreSQL esos datos permanecen y llenan el vehículo de las pruebas siguientes. No es un error de la aplicación.
+
