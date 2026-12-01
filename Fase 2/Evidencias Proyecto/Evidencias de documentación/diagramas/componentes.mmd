@@ -1,0 +1,31 @@
+flowchart TB
+  subgraph FE["Frontend (Next.js)"]
+    direction LR
+    rutas["app/[role]/[[...section]]<br/>rutas por rol"]
+    feats["features/<br/>admin · drivers · guardians<br/>institutions · quotes · payments"]
+    comps["components/<br/>dashboard · mapas · UI"]
+    api["lib/api.ts<br/>adaptador HTTP"]
+    rutas --> feats --> comps
+    feats --> api
+  end
+  subgraph BE["Backend (Spring Boot, monolito modular)"]
+    direction LR
+    auth["auth<br/>JWT, BCrypt, límite de intentos"]
+    users["users"]
+    drivers["drivers · vehicles<br/>documents · media"]
+    cov["coverage<br/>territorio"]
+    inst["institutions · guardians"]
+    quotes["quotes · contracts<br/>pricing"]
+    pay["payments<br/>Webpay, comisión, liquidación"]
+    notif["notifications"]
+    admin["administration"]
+    shared["shared<br/>errores, DTOs, Repositories, WorkspaceService"]
+  end
+  api -->|"/api/* REST"| auth
+  api --> drivers & cov & inst & quotes & pay & notif & admin
+  quotes --> notif
+  pay --> quotes
+  admin --> drivers
+  BE --> DB[("PostgreSQL")]
+  pay --> TBK["Transbank"]
+  FE --> GM["Google Maps"]

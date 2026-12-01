@@ -1,0 +1,118 @@
+erDiagram
+    app_user ||--o| driver_profile : "es furgonista"
+    app_user ||--o| institution : "administra colegio"
+    app_user ||--o{ guardian_institution : "apoderado sigue"
+    institution ||--o{ guardian_institution : ""
+    driver_profile ||--o| vehicle : "tiene"
+    driver_profile ||--o{ coverage_area : "cubre comunas"
+    driver_profile ||--o{ driver_territory_point : "territorio"
+    driver_profile ||--o{ driver_institution : "atiende"
+    institution ||--o{ driver_institution : ""
+    driver_profile ||--o{ driver_document : "sube"
+    app_user ||--o{ media_asset : "sube"
+    app_user ||--o{ quote : "apoderado solicita"
+    driver_profile ||--o{ quote : "recibe"
+    institution ||--o{ quote : "destino"
+    quote ||--o| transport_contract : "aceptada genera"
+    vehicle ||--o{ transport_contract : "ocupa cupo"
+    transport_contract ||--o{ payment : "se paga mes a mes"
+    app_user ||--o{ notification : "recibe"
+    quote ||--o{ notification : "origina"
+
+    app_user {
+        uuid id PK
+        varchar email UK
+        varchar password_hash
+        varchar role "ADMIN, FURGONISTA, APODERADO, COLEGIO"
+        varchar first_name
+        varchar last_name
+        varchar rut
+        boolean active
+    }
+    driver_profile {
+        uuid id PK
+        uuid user_id FK
+        varchar status "INCOMPLETO a APROBADO"
+        varchar payout_bank
+        varchar payout_account_number
+    }
+    vehicle {
+        uuid id PK
+        uuid driver_id FK
+        varchar plate UK
+        int capacity "1 a 60 cupos"
+    }
+    coverage_area {
+        uuid id PK
+        uuid driver_id FK
+        varchar commune
+    }
+    driver_territory_point {
+        uuid driver_id PK
+        int point_order PK
+        double latitude
+        double longitude
+    }
+    institution {
+        uuid id PK
+        uuid owner_id FK
+        varchar name
+        varchar rbd
+        varchar commune
+    }
+    driver_institution {
+        uuid id PK
+        uuid driver_id FK
+        uuid institution_id FK
+    }
+    guardian_institution {
+        uuid id PK
+        uuid guardian_id FK
+        uuid institution_id FK
+    }
+    driver_document {
+        uuid id PK
+        uuid driver_id FK
+        varchar type "LICENCIA, ANTECEDENTES..."
+        varchar status
+        bytea content
+    }
+    media_asset {
+        uuid id PK
+        uuid owner_id FK
+        bytea content
+    }
+    quote {
+        uuid id PK
+        uuid guardian_id FK
+        uuid driver_id FK
+        uuid institution_id FK
+        numeric suggested_price
+        numeric offered_price
+        varchar status
+    }
+    transport_contract {
+        uuid id PK
+        uuid quote_id FK
+        uuid vehicle_id FK
+        numeric monthly_price
+        varchar status "ACTIVO, CANCELADO"
+    }
+    payment {
+        uuid id PK
+        uuid contract_id FK
+        varchar period "AAAA-MM"
+        numeric amount
+        numeric commission_amount
+        numeric driver_amount
+        varchar status
+        varchar buy_order UK
+        varchar payout_status
+    }
+    notification {
+        uuid id PK
+        uuid user_id FK
+        uuid quote_id FK
+        varchar title
+        boolean read
+    }

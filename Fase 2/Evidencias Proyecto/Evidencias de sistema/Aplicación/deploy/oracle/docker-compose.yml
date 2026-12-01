@@ -1,0 +1,101 @@
+# FurgonApp (versión con Webpay) en un servidor propio: Oracle Cloud Always Free, Ubuntu ARM.
+# No se usa a mano: los scripts de esta carpeta lo llaman con las variables de
+# /opt/furgonapp/furgonapp.env (ver docs/HOSTING_ORACLE.md).
+#
+# Solo Caddy queda expuesto a internet (puertos 80 y 443, HTTPS automático).
+# La base de datos y el backend solo son visibles dentro de la red interna de Docker.
+name: furgonapp
+
+x-logs: &logs
+  logging:
+    driver: json-file
+    options:
+      max-size: "10m"
+      max-file: "5"
+
+services:
+  postgres:
+    image: postgres:18-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: furgonapp
+      POSTGRES_USER: furgonapp
+      POSTGRES_PASSWORD: ${DATABASE_PASSWORD:?Falta DATABASE_PASSWORD}
+      POSTGRES_INITDB_ARGS: "--data-checksums"
+    command: ["postgres", "-c", "shared_buffers=1GB", "-c", "max_connections=50"]
+    volumes:
+      - /opt/furgonapp/datos/postgres:/var/lib/postgresql
+    networks: [interna]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U furgonapp -d furgonapp"]
+      interval: 10s
+      timeout: 5s
+      retries: 30
+    <<: *logs
+
+  backend:
+    build: ../../backend
+    restart: unless-stopped
+    environment:
+      SPRING_PROFILES_ACTIVE: production
+      SERVER_ADDRESS: 0.0.0.0
+      DATABASE_URL: jdbc:postgresql://postgres:5432/furgonapp
+      DATABASE_USER: furgonapp
+      DATABASE_PASSWORD: ${DATABASE_PASSWORD}
+      JWT_SECRET: ${JWT_SECRET:?Falta JWT_SECRET}
+      FRONTEND_URL: https://${DOMINIO:?Falta DOMINIO}
+      MAX_PRICE_DEVIATION_PERCENTAGE: ${MAX_PRICE_DEVIATION_PERCENTAGE:-25}
+      # Pagos
+      PLATFORM_COMMISSION_PERCENTAGE: ${PLATFORM_COMMISSION_PERCENTAGE:-10}
+      WEBPAY_BASE_URL: ${WEBPAY_BASE_URL:-https://webpay3gint.transbank.cl}
+      WEBPAY_COMMERCE_CODE: ${WEBPAY_COMMERCE_CODE:-597055555532}
+      WEBPAY_API_KEY: ${WEBPAY_API_KEY:-579B532A7440BB0C9079DED94D31EA1615BACEB56610332264630D42D0A36B1C}
+      WEBPAY_RETURN_BASE_URL: https://${DOMINIO}
+      # Cuentas de prueba para presentar (admin@test.com, apoderado@test.com, furgonista@test.com,
+      # colegio@test.com; contraseña 123) con un colegio y un furgonista aprobado listos.
+      APP_PRESENTATION_ENABLED: ${CUENTAS_PRUEBA:-false}
+      # Cuentas iniciales con contraseñas propias (alternativa a las de prueba): solo si la base está vacía.
+      APP_BOOTSTRAP_ENABLED: ${BOOTSTRAP_ENABLED:-false}
+      APP_BOOTSTRAP_ADMIN_PASSWORD: ${APP_BOOTSTRAP_ADMIN_PASSWORD:-}
+      APP_BOOTSTRAP_APODERADO_PASSWORD: ${APP_BOOTSTRAP_APODERADO_PASSWORD:-}
+      APP_BOOTSTRAP_FURGONISTA_PASSWORD: ${APP_BOOTSTRAP_FURGONISTA_PASSWORD:-}
+      APP_BOOTSTRAP_COLEGIO_PASSWORD: ${APP_BOOTSTRAP_COLEGIO_PASSWORD:-}
+      # Memoria reservada desde el arranque: además de dar margen, mantiene el uso
+      # de RAM sobre el 20 %, para que Oracle no considere el servidor "inactivo".
+      JAVA_TOOL_OPTIONS: ${JAVA_OPCIONES:--Xms3g -Xmx4g -XX:+AlwaysPreTouch}
+      TZ: America/Santiago
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks: [interna]
+    <<: *logs
+
+  frontend:
+    build: ../../frontend
+    restart: unless-stopped
+    environment:
+      API_URL: http://backend:8080
+      GOOGLE_MAPS_BROWSER_KEY: ${GOOGLE_MAPS_BROWSER_KEY:-}
+      GOOGLE_MAPS_MAP_ID: ${GOOGLE_MAPS_MAP_ID:-}
+      TZ: America/Santiago
+    depends_on: [backend]
+    networks: [interna]
+    <<: *logs
+
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+    environment:
+      DOMINIO: ${DOMINIO}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - /opt/furgonapp/datos/caddy:/data
+    depends_on: [frontend]
+    networks: [interna]
+    <<: *logs
+
+networks:
+  interna:

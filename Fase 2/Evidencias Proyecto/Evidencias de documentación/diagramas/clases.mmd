@@ -1,0 +1,82 @@
+classDiagram
+  direction LR
+  class BaseEntity {
+    <<todas las entidades>>
+    UUID id
+    Instant createdAt
+    Instant updatedAt
+  }
+  class User {
+    String email
+    String passwordHash
+    Role role
+    String firstName
+    String lastName
+    boolean active
+  }
+  class DriverProfile {
+    UUID userId
+    ProfileStatus status
+    String bio
+    String payoutBank
+    String payoutAccountNumber
+  }
+  class Vehicle {
+    UUID driverId
+    String plate
+    int capacity
+  }
+  class Territory {
+    List~GeoPoint~ points
+    contains(GeoPoint) boolean
+  }
+  class Institution {
+    UUID ownerId
+    String name
+    String commune
+    double latitude
+    double longitude
+  }
+  class DriverDocument {
+    DocumentType type
+    DocumentStatus status
+    byte[] content
+  }
+  class Quote {
+    UUID guardianId
+    UUID driverId
+    UUID institutionId
+    BigDecimal suggestedPrice
+    BigDecimal offeredPrice
+    QuoteStatus status
+  }
+  class Contract {
+    UUID quoteId
+    UUID vehicleId
+    BigDecimal monthlyPrice
+    ContractStatus status
+  }
+  class Payment {
+    UUID contractId
+    String period
+    BigDecimal amount
+    BigDecimal commissionAmount
+    BigDecimal driverAmount
+    PaymentStatus status
+    PayoutStatus payoutStatus
+  }
+  class Notification {
+    UUID userId
+    String title
+    boolean read
+  }
+  User "1" -- "0..1" DriverProfile
+  User "1" -- "0..1" Institution : administra
+  DriverProfile "1" -- "0..1" Vehicle
+  DriverProfile "1" -- "1" Territory
+  DriverProfile "1" -- "*" DriverDocument
+  User "1" -- "*" Quote : apoderado
+  DriverProfile "1" -- "*" Quote
+  Quote "1" -- "0..1" Contract
+  Contract "1" -- "*" Payment
+  User "1" -- "*" Notification
