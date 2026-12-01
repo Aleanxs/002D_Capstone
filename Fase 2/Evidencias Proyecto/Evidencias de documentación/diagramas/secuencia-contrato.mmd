@@ -1,0 +1,27 @@
+sequenceDiagram
+  autonumber
+  actor A as Apoderado
+  actor F as Furgonista
+  participant UI as Frontend
+  participant Q as QuoteService
+  participant DB as PostgreSQL
+  A->>UI: Busca por colegio y dirección
+  UI->>Q: GET /api/search/drivers
+  Q->>DB: Furgonistas aprobados, con cupo y territorio que contiene el punto
+  DB-->>UI: Resultados
+  A->>UI: Solicita cotización
+  UI->>Q: POST /api/quotes
+  Q->>DB: Quote SOLICITADA + notificación
+  F->>UI: Revisa y envía oferta ($78.000)
+  UI->>Q: POST /api/quotes/{id}/offer
+  Q->>Q: Valida margen de precio
+  Q->>DB: Quote OFERTA_ENVIADA
+  A->>UI: Acepta la oferta
+  UI->>Q: POST /api/quotes/{id}/accept
+  rect rgb(255, 244, 204)
+  Note over Q,DB: Una sola transacción
+  Q->>DB: Bloquea cotización, perfil y vehículo (PESSIMISTIC_WRITE)
+  Q->>DB: Revalida aprobación, cuenta activa y cupos
+  Q->>DB: Inserta Contract ACTIVO y Quote ACEPTADA
+  end
+  DB-->>UI: Contrato activo, cupo reservado

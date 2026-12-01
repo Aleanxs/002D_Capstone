@@ -1,0 +1,20 @@
+sequenceDiagram
+  autonumber
+  actor A as Apoderado
+  participant UI as Frontend
+  participant P as PaymentService
+  participant W as Transbank Webpay Plus
+  participant DB as PostgreSQL
+  A->>UI: Pagar mes del contrato
+  UI->>P: POST /api/payments/webpay
+  P->>DB: Payment PENDIENTE (monto, comisión 10 %, neto furgonista)
+  P->>W: Crear transacción (buy_order, monto, URL de retorno)
+  W-->>P: token + URL del formulario
+  P-->>UI: Redirigir a Webpay
+  A->>W: Ingresa tarjeta y autoriza
+  W-->>UI: Retorno con token_ws
+  UI->>P: /api/payments/webpay/return
+  P->>W: Confirmar transacción (commit)
+  W-->>P: AUTHORIZED, código de autorización
+  P->>DB: Payment PAGADO, liquidación POR_PAGAR
+  P-->>UI: Comprobante del pago

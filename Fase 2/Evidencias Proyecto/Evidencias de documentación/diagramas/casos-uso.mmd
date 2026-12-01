@@ -1,0 +1,28 @@
+flowchart LR
+  A(["👤 Apoderado"]):::actor
+  F(["👤 Furgonista"]):::actor
+  C(["👤 Colegio"]):::actor
+  AD(["👤 Administrador"]):::actor
+  subgraph FurgonApp
+    UC1([Registrarse e iniciar sesión])
+    UC2([Guardar colegio del hijo])
+    UC3([Buscar furgonistas por colegio y dirección])
+    UC4([Solicitar cotización])
+    UC5([Aceptar oferta y reservar cupo])
+    UC6([Pagar mensualidad con Webpay])
+    UC7([Completar perfil y vehículo])
+    UC8([Subir documentos])
+    UC9([Dibujar territorio en el mapa])
+    UC10([Revisar solicitud y enviar oferta])
+    UC11([Registrar cuenta bancaria])
+    UC12([Publicar ficha del colegio])
+    UC13([Ver furgonistas asociados])
+    UC14([Revisar documentos y aprobar perfiles])
+    UC15([Activar o desactivar cuentas])
+    UC16([Registrar transferencia al furgonista])
+  end
+  A --- UC1 & UC2 & UC3 & UC4 & UC5 & UC6
+  F --- UC1 & UC7 & UC8 & UC9 & UC10 & UC11
+  C --- UC1 & UC12 & UC13
+  AD --- UC1 & UC14 & UC15 & UC16
+  classDef actor fill:#FFF4CC,stroke:#B8860B,color:#222

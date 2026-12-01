@@ -1,0 +1,16 @@
+flowchart TB
+  U["Usuario<br/>(navegador o celular)"] -->|HTTPS| F
+  subgraph Cliente["Frontend · Next.js 16 / React 19"]
+    F["Paneles por rol<br/>apoderado · furgonista · colegio · admin"]
+    P["Proxy /api/*"]
+    F --> P
+  end
+  P -->|"REST JSON + JWT"| B
+  subgraph Servidor["Backend · Spring Boot 3.5 / Java 17"]
+    B["Controladores REST"] --> S["Servicios de dominio"]
+    S --> R["Repositorios JPA"]
+  end
+  R -->|"JDBC · Flyway"| D[("PostgreSQL 17<br/>H2 en local")]
+  F -->|"Places, Maps JS"| G["Google Maps Platform"]
+  S -->|"Crear y confirmar transacción"| W["Transbank Webpay Plus"]
+  W -. "retorno del pago" .-> P
