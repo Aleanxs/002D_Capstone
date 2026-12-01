@@ -57,11 +57,11 @@ Scrum adaptado a un equipo de dos integrantes, con sprints semanales durante las
 
 ```mermaid
 flowchart LR
-    U[Navegador o celular] -->|HTTPS| F[Frontend Next.js]
-    F -->|/api REST + JWT| B[Backend Spring Boot]
-    B -->|JPA / Flyway| D[(PostgreSQL)]
-    F -->|Mapas y lugares| G[Google Maps]
-    B -->|Crear y confirmar pago| W[Transbank Webpay Plus]
+    U["Navegador o celular"] -->|"HTTPS"| F["Frontend Next.js"]
+    F -->|"/api REST + JWT"| B["Backend Spring Boot"]
+    B -->|"JPA / Flyway"| D[("PostgreSQL")]
+    F -->|"Mapas y lugares"| G["Google Maps"]
+    B -->|"Crear y confirmar pago"| W["Transbank Webpay Plus"]
 ```
 
 Arquitectura por capas: el frontend Next.js atiende al usuario y reenvía las llamadas `/api` al backend. El backend Spring Boot (controladores, servicios y repositorios) aplica permisos por rol, reglas de cupos, cotizaciones, contratos y pagos, y guarda todo en PostgreSQL. Cada servicio tiene su propio Dockerfile y se levantan juntos con Docker Compose. El modelo de datos está en [Base de datos](Fase%202/Evidencias%20Proyecto/Evidencias%20de%20sistema/Base%20de%20datos/).

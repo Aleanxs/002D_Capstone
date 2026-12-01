@@ -57,13 +57,13 @@ Puedes presentarlo así:
 
 ```mermaid
 flowchart LR
-    U[Usuario en navegador] --> F[Next.js · React · TypeScript]
-    F -->|/api · HTTP y JSON| B[Spring Boot · Spring Security]
-    F -->|Autocompletado y mapa| G[Google Maps y Places]
-    B --> S[Servicios y reglas de negocio]
-    S --> R[Spring Data JPA · Hibernate]
-    R --> D[(H2 local / PostgreSQL objetivo)]
-    M[Flyway: migraciones SQL] --> D
+    U["Usuario en navegador"] --> F["Next.js · React · TypeScript"]
+    F -->|"/api · HTTP y JSON"| B["Spring Boot · Spring Security"]
+    F -->|"Autocompletado y mapa"| G["Google Maps y Places"]
+    B --> S["Servicios y reglas de negocio"]
+    S --> R["Spring Data JPA · Hibernate"]
+    R --> D[("H2 local / PostgreSQL objetivo")]
+    M["Flyway: migraciones SQL"] --> D
 ```
 
 Next.js reenvía `/api/*` a Spring; no hay dos implementaciones de las reglas del negocio. El navegador muestra el estado, pero el servidor decide permisos, precios aceptables, aprobación y disponibilidad. Localmente Next escucha en 3000 y Spring en 8080.
