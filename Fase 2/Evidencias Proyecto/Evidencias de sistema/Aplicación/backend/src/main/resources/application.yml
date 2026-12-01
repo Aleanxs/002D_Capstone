@@ -1,0 +1,36 @@
+spring:
+  application:
+    name: furgonapp
+  datasource:
+    url: ${DATABASE_URL:jdbc:postgresql://localhost:5432/furgonapp}
+    username: ${DATABASE_USER:furgonapp}
+    password: ${DATABASE_PASSWORD:furgonapp_dev}
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+  servlet:
+    multipart:
+      max-file-size: 5MB
+      max-request-size: 6MB
+server:
+  address: ${SERVER_ADDRESS:127.0.0.1}
+  port: 8080
+  error:
+    include-message: never
+app:
+  demo: false
+  jwt-secret: ${JWT_SECRET:}
+  cors-origin: ${FRONTEND_URL:http://localhost:3000}
+  max-price-deviation-percentage: ${MAX_PRICE_DEVIATION_PERCENTAGE:25}
+  payments:
+    # Porcentaje que FurgonApp retiene de cada pago (el resto se transfiere al furgonista).
+    commission-percentage: ${PLATFORM_COMMISSION_PERCENTAGE:10}
+  webpay:
+    # Ambiente de integración (pruebas) de Transbank con sus credenciales públicas.
+    # Producción: WEBPAY_BASE_URL=https://webpay3g.transbank.cl y el código/llave que entrega Transbank.
+    base-url: ${WEBPAY_BASE_URL:https://webpay3gint.transbank.cl}
+    commerce-code: ${WEBPAY_COMMERCE_CODE:597055555532}
+    api-key: ${WEBPAY_API_KEY:579B532A7440BB0C9079DED94D31EA1615BACEB56610332264630D42D0A36B1C}
+    # Opcional: dirección pública del frontend para volver de Webpay (por defecto, el origen desde el que se pagó).
+    return-base-url: ${WEBPAY_RETURN_BASE_URL:}

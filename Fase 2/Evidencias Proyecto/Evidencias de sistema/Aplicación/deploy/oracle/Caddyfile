@@ -1,0 +1,27 @@
+# HTTPS automático con Let's Encrypt para el dominio de furgonapp.env.
+
+{$DOMINIO} {
+	encode zstd gzip
+
+	header {
+		Strict-Transport-Security "max-age=31536000"
+		X-Content-Type-Options "nosniff"
+		X-Frame-Options "DENY"
+		Referrer-Policy "strict-origin-when-cross-origin"
+		Permissions-Policy "camera=(), microphone=(), geolocation=(self)"
+		-Server
+		-X-Powered-By
+	}
+
+	# Registro de accesos (IP, ruta, código): sirve para investigar incidentes.
+	log {
+		output file /data/logs/accesos.log {
+			roll_size 20MiB
+			roll_keep 10
+			roll_keep_for 2160h
+		}
+		format json
+	}
+
+	reverse_proxy frontend:3000
+}

@@ -1,0 +1,8 @@
+flowchart LR
+  subgraph Host["Servidor o PC · docker compose up --build"]
+    direction LR
+    FE["frontend<br/>node:22-alpine<br/>puerto 3000"] -->|"API_URL apunta al backend"| BE["backend<br/>eclipse-temurin:17-jre<br/>puerto 8080"]
+    BE -->|"JDBC, puerto 5432"| PG[("postgres<br/>postgres:17-alpine<br/>volumen postgres_data")]
+  end
+  ENV[".env<br/>DATABASE_PASSWORD · JWT_SECRET<br/>GOOGLE_MAPS_BROWSER_KEY<br/>PLATFORM_COMMISSION_PERCENTAGE<br/>WEBPAY_*"] -.-> Host
+  U["Usuarios"] -->|"HTTPS (Caddy o túnel Cloudflare)"| FE
